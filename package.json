@@ -1,5 +1,5 @@
 {
-  "name": "@stackgl/gl-conformance",
+  "name": "@kmamal/gl-conformance",
   "version": "2.3.2",
   "description": "Khronos WebGL conformance test suite",
   "main": "run-test.js",
@@ -25,9 +25,6 @@
     "type": "git",
     "url": "https://github.com/stackgl/gl-conformance.git"
   },
-  "publishConfig": {
-    "registry": "https://npm.pkg.github.com"
-  },
   "keywords": [
     "webgl",
     "conformance",
@@ -41,6 +38,9 @@
   ],
   "author": "Mikola Lysenko",
   "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
   "bugs": {
     "url": "https://github.com/stackgl/gl-conformance/issues"
   },
