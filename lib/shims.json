@@ -26,6 +26,12 @@
   "resources/out-of-bounds-test.js": {
     "path": "shims/out-of-bounds-test.js"
   },
+  "resources/tex-image-and-sub-image-2d-with-canvas.js": {
+    "path": "shims/tex-image-and-sub-image-2d-with-canvas.js"
+  },
+  "resources/tex-image-and-sub-image-2d-with-image-data.js": {
+    "path": "shims/tex-image-and-sub-image-2d-with-image-data.js"
+  },
   "context/context-methods.js": {
     "path": "shims/context-methods.js"
   },
