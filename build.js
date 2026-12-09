@@ -1,52 +1,73 @@
 var fs = require('fs')
 var path = require('path')
 
-var BLACKLIST = require('./lib/blacklist.json')
-var VERSION = '1.0.3'
-var TEST_DIR = path.join(__dirname, 'node-test')
-
-var SUITE_DIR = path.join(
-  __dirname,
-  'conformance-suites',
-  VERSION,
-  'conformance')
-
-// We build shims ASAP because some scripts scan in shims immediately.
-var buildShims = require('./lib/build-shims')
-buildShims(SUITE_DIR)
-
-// Build conformance test suite
-var scanFiles = require('./lib/scan-files')
-var parseCase = require('./lib/parse-case')
-var genCase = require('./lib/compile-case')
-var getResources = require('./lib/load-resources')
+// The manifests the package has, each from one Khronos suite.
+// `node build.js` builds them all, and `node build.js webgl2` builds the ones named.
+var MANIFESTS = [
+  {
+    // WebGL 1.0.3's suite, compiled into a module per case, which run-test.js runs with tape.
+    name: 'webgl1',
+    version: '1.0.3',
+    suiteDir: path.join(__dirname, 'conformance-suites', '1.0.3', 'conformance'),
+    testDir: path.join(__dirname, 'node-test'),
+    build: buildWebGL1
+  },
+  {
+    // Khronos's live tree at version 2.0.1, which webgl2.js runs a case at a time, as pages.
+    // deqp/ is left out for now.
+    name: 'webgl2',
+    version: '2.0.1',
+    root: path.join(__dirname, 'sdk', 'tests'),
+    list: '00_test_list.txt',
+    skip: ['deqp/'],
+    // The folders the pages load scripts and files from, copied to testDir/tests.
+    copy: ['js', 'resources', 'conformance', 'conformance2'],
+    testDir: path.join(__dirname, 'node-test2'),
+    build: buildWebGL2
+  }
+]
 
 function fail (err) {
   console.error('crashing', err)
   process.exit(-1)
 }
 
-function basePath (file) {
-  return path.relative(SUITE_DIR, file).replace(/\\/g, '/')
-}
+function buildWebGL1 (config) {
+  var BLACKLIST = require('./lib/blacklist.json')
+  var VERSION = config.version
+  var TEST_DIR = config.testDir
+  var SUITE_DIR = config.suiteDir
 
-function writeManifest (fileList) {
-  console.log('writing manifest...')
-  fileList.sort()
-  var code = [ 'module.exports=[' ]
-  for (var i = 0; i < fileList.length; ++i) {
-    if (i > 0) {
-      code.push(',')
-    }
-    code.push('["', fileList[i], '",require("./', fileList[i], '")]')
+  // We build shims ASAP because some scripts scan in shims immediately.
+  var buildShims = require('./lib/build-shims')
+  buildShims(SUITE_DIR)
+
+  // Build conformance test suite
+  var scanFiles = require('./lib/scan-files')
+  var parseCase = require('./lib/parse-case')
+  var genCase = require('./lib/compile-case')
+  var getResources = require('./lib/load-resources')
+
+  function basePath (file) {
+    return path.relative(SUITE_DIR, file).replace(/\\/g, '/')
   }
-  code.push(']')
-  var codeStr = code.join('')
-  fs.writeFileSync('./node-test/index.js', codeStr)
-  console.log('done!')
-}
 
-function build () {
+  function writeManifest (fileList) {
+    console.log('writing manifest...')
+    fileList.sort()
+    var code = [ 'module.exports=[' ]
+    for (var i = 0; i < fileList.length; ++i) {
+      if (i > 0) {
+        code.push(',')
+      }
+      code.push('["', fileList[i], '",require("./', fileList[i], '")]')
+    }
+    code.push(']')
+    var codeStr = code.join('')
+    fs.writeFileSync(path.join(TEST_DIR, 'index.js'), codeStr)
+    console.log('done!')
+  }
+
   scanFiles(VERSION, function (err, files) {
     if (err) {
       fail(err)
@@ -92,7 +113,28 @@ function build () {
   })
 }
 
-// Clear directory and run build
-fs.rmSync(TEST_DIR, { recursive: true, force: true })
-fs.mkdirSync(TEST_DIR, { recursive: true })
-build()
+function buildWebGL2 (config) {
+  var buildPages = require('./lib/webgl2/build')
+  try {
+    buildPages(config)
+  } catch (err) {
+    fail(err)
+  }
+}
+
+var names = process.argv.slice(2)
+names.forEach(function (name) {
+  if (!MANIFESTS.some(function (config) { return config.name === name })) {
+    fail(new Error('No manifest is called ' + name + '; the manifests are ' + MANIFESTS.map(function (config) { return config.name }).join(', ')))
+  }
+})
+
+// Clear each manifest's directory and run its build
+MANIFESTS.forEach(function (config) {
+  if (names.length && names.indexOf(config.name) < 0) {
+    return
+  }
+  fs.rmSync(config.testDir, { recursive: true, force: true })
+  fs.mkdirSync(config.testDir, { recursive: true })
+  config.build(config)
+})

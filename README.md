@@ -37,6 +37,41 @@ Runs the WebGL conformance suite within the given environment.  `environment` is
 * `createContext(width,height,opts)` a function which creates a WebGL context from the given parameters
 * `filter(caseName)` an optional filter which returns `true` if the case `caseName` should be run
 
+# WebGL 2
+
+`require('@stackgl/gl-conformance/webgl2')` has the WebGL 2.0 conformance tests, from Khronos's tree in `sdk/tests` at version 2.0.1: `conformance/`, `conformance/more/`, and `conformance2/`, without `deqp/` for now. As in Khronos's harness, every page gets `webglVersion=2`, so the shared `conformance/` tests run their WebGL 2 checks too.
+
+A case runs its test page as a browser would, with the process's global object as the page's window: its scripts run in order at the global scope, and it ends when the page tells the harness it's finished, which is often after it returns. A process can run one case, so run each case in its own process, for example with `webgl2-cli.js`.
+
+### `cases`
+Each case has `name`, its path with `/` as `_` and without `.html` (such as `conformance2_attribs_gl-vertexattribipointer`), `path` in Khronos's tree, and `slow`, which is `true` for the tests Khronos's lists mark `--slow`.
+
+### `runCase(name, environment[, options])`
+Runs the case called `name`, and resolves with its result. `environment` has:
+
+* `createContext(width, height, attributes, version)`, which makes a WebGL 2 context when `version` is 2 and a WebGL 1 context when it's 1, or returns `null`. The pages ask for each context through a canvas's `getContext`, with `'webgl2'`, or with `'webgl'` or `'experimental-webgl'`. If the context has `resize(width, height)`, setting the canvas's `width` or `height` calls it.
+
+The tests also need the WebGL classes as globals, such as `WebGL2RenderingContext` and `WebGLVertexArrayObject`, which the environment sets.
+
+`options` can have:
+
+* `timeout`: how long, in milliseconds, the case can go without a result before it times out. It's 20000 by default, as in Khronos's harness.
+* `onResult({ ok, skipped, message })` and `onError({ message, stack })`, called as each result or uncaught error comes in.
+* `console`: the page's console. By default it writes to stderr.
+
+The result has `name`, `path`, `status`, `finished`, `timedOut`, `passed`, `failed`, `skipped`, `failures` (the failed checks' messages), `errors` (`{ message, stack }` for each error the page didn't catch), and `duration` in milliseconds. `status` is `'threw'` when the page had an error it didn't catch, even if it finished, and otherwise `'timeout'` when it didn't finish, `'fail'` when a check failed, and `'pass'` when none did.
+
+The page's globals, timers, and contexts stay after the case ends, so exit the process then.
+
+### `webgl2-cli.js`
+Runs one case in its process and prints its results as TAP:
+
+```
+node node_modules/@stackgl/gl-conformance/webgl2-cli.js --environment ./environment.js [--timeout 20000] [--failures-only] conformance2_attribs_gl-vertexattribipointer
+```
+
+The environment module exports `createContext` and sets the globals. The exit code is 0 for `pass`, 1 for `fail`, 2 for `threw`, 3 for `timeout`, and 4 for a usage error; anything else, such as a signal, means the process crashed. The page's console writes to stderr.
+
 # Building the test suite
 
 If you are installing from npm, you can ignore this section.  Otherwise, for users who are building the project from github, you need to do the following:
@@ -53,6 +88,8 @@ npm install
 ```
 npm run-script build
 ```
+
+This builds `node-test/`, WebGL 1.0.3's suite for `run-test.js`, and `node-test2/`, the WebGL 2 cases with the folders of `sdk/tests` they use. `node build.js webgl1` or `node build.js webgl2` builds one.
 
 ### 3. Run the test (uses browser WebGL context)
 
