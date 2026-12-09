@@ -53,7 +53,7 @@ A case that tests a browser feature Node doesn't have also has `needsBrowser`, a
 ### `runCase(name, environment[, options])`
 Runs the case called `name`, and resolves with its result. `environment` has:
 
-* `createContext(width, height, attributes, version)`, which makes a WebGL 2 context when `version` is 2 and a WebGL 1 context when it's 1, or returns `null`. The pages ask for each context through a canvas's `getContext`, with `'webgl2'`, or with `'webgl'` or `'experimental-webgl'`.
+* `createContext(width, height, attributes, version)`, which makes a WebGL 2 context when `version` is 2 and a WebGL 1 context when it's 1, or returns `null`. The pages ask for each context through a canvas's `getContext`, with `'webgl2'`, or with `'webgl'` or `'experimental-webgl'`. Unless the context has its own `canvas` property, `getContext` sets `context.canvas` to the page's canvas element, so the context must let `canvas` be set, with a writable property or a setter. A context whose `canvas` has only a getter, as in a browser, makes `getContext` throw.
 * `resizeContext(context, width, height)`, optional, which resizes a context's drawing buffer when a page sets its canvas's `width` or `height`. Without it, a context's own `resize(width, height)` does, if it has one. A test such as `conformance2/context/methods-2.html` fails on a method the context has that WebGL doesn't, so an environment that would add `resize` to its contexts can export this instead.
 
 The tests also need the WebGL classes as globals, such as `WebGL2RenderingContext` and `WebGLVertexArrayObject`, which the environment sets.
@@ -64,7 +64,7 @@ The tests also need the WebGL classes as globals, such as `WebGL2RenderingContex
 * `onResult({ ok, skipped, message })` and `onError({ message, stack })`, called as each result or uncaught error comes in.
 * `console`: the page's console. By default it writes to stderr.
 
-The result has `name`, `path`, `status`, `finished`, `timedOut`, `passed`, `failed`, `skipped`, `failures` (the failed checks' messages), `errors` (`{ message, stack }` for each error the page didn't catch), and `duration` in milliseconds. `status` is `'threw'` when the page had an error it didn't catch, even if it finished, and otherwise `'timeout'` when it didn't finish, `'fail'` when a check failed, and `'pass'` when none did.
+The result has `name`, `path`, `status`, `finished`, `timedOut`, `passed`, `failed`, `skipped`, `failures` (the failed checks' messages), `errors` (`{ message, stack }` for each error the page didn't catch, and for each script it loads that's missing from the tree), and `duration` in milliseconds. `status` is `'threw'` when the page had an error it didn't catch, even if it finished, and otherwise `'timeout'` when it didn't finish, `'fail'` when a check failed, and `'pass'` when none did.
 
 The page's globals, timers, and contexts stay after the case ends, so exit the process then.
 

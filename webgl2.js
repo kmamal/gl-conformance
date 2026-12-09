@@ -16,6 +16,7 @@ var started = false
 
 // Runs the case called name and resolves with its result.
 // environment.createContext(width, height, attributes, version) makes a WebGL context, WebGL 2 when version is 2 and WebGL 1 when it's 1, or returns null.
+// Unless the context has its own canvas property, getContext sets context.canvas to the page's canvas element, so the context must let canvas be set.
 // Setting a canvas's width or height calls environment.resizeContext(context, width, height) if the environment has it, and otherwise the context's own resize(width, height) if it has one. resizeContext keeps the context free of a method that a test listing its own properties would find.
 // options.timeout is how long, in milliseconds, the case can go without a result before it times out: 20000 by default, as in Khronos's harness.
 // options.onResult({ ok, skipped, message }) and options.onError({ message, stack }) are called as each result or uncaught error comes in.
