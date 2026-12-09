@@ -53,7 +53,8 @@ A case that tests a browser feature Node doesn't have also has `needsBrowser`, a
 ### `runCase(name, environment[, options])`
 Runs the case called `name`, and resolves with its result. `environment` has:
 
-* `createContext(width, height, attributes, version)`, which makes a WebGL 2 context when `version` is 2 and a WebGL 1 context when it's 1, or returns `null`. The pages ask for each context through a canvas's `getContext`, with `'webgl2'`, or with `'webgl'` or `'experimental-webgl'`. If the context has `resize(width, height)`, setting the canvas's `width` or `height` calls it.
+* `createContext(width, height, attributes, version)`, which makes a WebGL 2 context when `version` is 2 and a WebGL 1 context when it's 1, or returns `null`. The pages ask for each context through a canvas's `getContext`, with `'webgl2'`, or with `'webgl'` or `'experimental-webgl'`.
+* `resizeContext(context, width, height)`, optional, which resizes a context's drawing buffer when a page sets its canvas's `width` or `height`. Without it, a context's own `resize(width, height)` does, if it has one. A test such as `conformance2/context/methods-2.html` fails on a method the context has that WebGL doesn't, so an environment that would add `resize` to its contexts can export this instead.
 
 The tests also need the WebGL classes as globals, such as `WebGL2RenderingContext` and `WebGLVertexArrayObject`, which the environment sets.
 
@@ -74,7 +75,7 @@ Runs one case in its process and prints its results as TAP:
 node node_modules/@stackgl/gl-conformance/webgl2-cli.js --environment ./environment.js [--timeout 20000] [--failures-only] conformance2_attribs_gl-vertexattribipointer
 ```
 
-The environment module exports `createContext` and sets the globals. A case that needs a browser prints a `# needs a browser:` comment with the reason. The exit code is 0 for `pass`, 1 for `fail`, 2 for `threw`, 3 for `timeout`, and 4 for a usage error; anything else, such as a signal, means the process crashed. The page's console writes to stderr.
+The environment module exports `createContext`, and `resizeContext` if it has one, and sets the globals. A case that needs a browser prints a `# needs a browser:` comment with the reason. The exit code is 0 for `pass`, 1 for `fail`, 2 for `threw`, 3 for `timeout`, and 4 for a usage error; anything else, such as a signal, means the process crashed. The page's console writes to stderr.
 
 # Building the test suite
 

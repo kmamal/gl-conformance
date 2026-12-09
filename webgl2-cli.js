@@ -3,7 +3,7 @@
 
 // Runs one WebGL 2 conformance case in this process and prints its results as TAP.
 // node webgl2-cli.js --environment <module> [--timeout <ms>] [--failures-only] <case name>
-// The environment module exports createContext(width, height, attributes, version), as webgl2.js's runCase takes it, and sets the globals the tests need, such as WebGL2RenderingContext.
+// The environment module exports createContext(width, height, attributes, version), and optionally resizeContext(context, width, height), as webgl2.js's runCase takes them, and sets the globals the tests need, such as WebGL2RenderingContext.
 // The exit code is 0 for pass, 1 for fail, 2 for threw, 3 for timeout, and 4 for a usage error. The page's console output goes to stderr.
 
 var path = require('path')
