@@ -37,7 +37,7 @@ Runs the WebGL conformance suite within the given environment.  `environment` is
 * `createContext(width,height,opts)` a function which creates a WebGL context from the given parameters
 * `filter(caseName)` an optional filter which returns `true` if the case `caseName` should be run
 
-A canvas's 2D context, in both suites, is drawn by [`@napi-rs/canvas`](https://www.npmjs.com/package/@napi-rs/canvas) with Skia, so the tests that upload textures from 2D canvases and `ImageData` check what a browser would draw. Images and video aren't decoded.
+A canvas's 2D context, in both suites, is drawn by [`@napi-rs/canvas`](https://www.npmjs.com/package/@napi-rs/canvas) with Skia, so the tests that upload textures from 2D canvases and `ImageData` check what a browser would draw. A canvas's `toDataURL` encodes its 2D pixels or its WebGL drawing buffer, as a browser does. Images and video aren't decoded.
 
 # WebGL 2
 
@@ -48,7 +48,7 @@ A case runs its test page as a browser would, with the process's global object a
 ### `cases`
 Each case has `name`, its path with `/` as `_` and without `.html` (such as `conformance2_attribs_gl-vertexattribipointer`), `path` in Khronos's tree, and `slow`, which is `true` for the tests Khronos's lists mark `--slow`.
 
-A case that tests a browser feature Node doesn't have also has `needsBrowser`, a short reason: `'image element'`, `'SVG image'`, `'video'`, `'ImageBitmap'`, `'ImageDecoder'`, `'OffscreenCanvas'`, `'worker'`, `'page reload'`, `'toDataURL'`, or `'compositing'`. Such a case still runs, but it skips itself, times out waiting for an image or a video to load, or checks what only a browser does, so its result says little about the context. `lib/webgl2/needs-browser.js` lists them.
+A case that tests a browser feature Node doesn't have also has `needsBrowser`, a short reason: `'image element'`, `'SVG image'`, `'video'`, `'ImageBitmap'`, `'ImageDecoder'`, `'OffscreenCanvas'`, `'worker'`, `'page reload'`, or `'compositing'`. Such a case still runs, but it skips itself, times out waiting for an image or a video to load, or checks what only a browser does, so its result says little about the context. `lib/webgl2/needs-browser.js` lists them.
 
 ### `runCase(name, environment[, options])`
 Runs the case called `name`, and resolves with its result. `environment` has:
