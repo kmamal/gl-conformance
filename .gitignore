@@ -50,3 +50,4 @@ extensions/schematron/webgl_message.xsl
 node_modules/*
 node-test/*
 node-test2/*
+node-test2.tmp/

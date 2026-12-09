@@ -55,3 +55,4 @@ specs/*
 codereview.settings
 index.php
 resources/*
+node-test2.tmp/

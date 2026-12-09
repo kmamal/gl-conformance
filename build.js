@@ -32,11 +32,17 @@ function fail (err) {
   process.exit(-1)
 }
 
+function clearDir (dir) {
+  fs.rmSync(dir, { recursive: true, force: true })
+  fs.mkdirSync(dir, { recursive: true })
+}
+
 function buildWebGL1 (config) {
   var BLACKLIST = require('./lib/blacklist.json')
   var VERSION = config.version
   var TEST_DIR = config.testDir
   var SUITE_DIR = config.suiteDir
+  clearDir(TEST_DIR)
 
   // We build shims ASAP because some scripts scan in shims immediately.
   var buildShims = require('./lib/build-shims')
@@ -113,13 +119,24 @@ function buildWebGL1 (config) {
   })
 }
 
+// The WebGL 2 manifest is built in a folder beside its own, which replaces it once the build succeeds.
+// A failed build leaves the last manifest as it was, and it doesn't stop the WebGL 1 build, which is still writing, though the process exits with an error once that's done.
 function buildWebGL2 (config) {
   var buildPages = require('./lib/webgl2/build')
+  var buildDir = config.testDir + '.tmp'
+  clearDir(buildDir)
+  var built
   try {
-    buildPages(config)
+    built = buildPages(Object.assign({}, config, { testDir: buildDir }))
   } catch (err) {
-    fail(err)
+    fs.rmSync(buildDir, { recursive: true, force: true })
+    console.error('The WebGL 2 build failed, so', config.testDir, 'is as it was:', err)
+    process.exitCode = 1
+    return
   }
+  fs.rmSync(config.testDir, { recursive: true, force: true })
+  fs.renameSync(buildDir, config.testDir)
+  console.log('wrote', built.cases, 'WebGL 2 cases to', config.testDir + ',', built.needingBrowser, 'of them needing a browser')
 }
 
 var names = process.argv.slice(2)
@@ -129,12 +146,10 @@ names.forEach(function (name) {
   }
 })
 
-// Clear each manifest's directory and run its build
+// Run each manifest's build, which replaces its directory.
 MANIFESTS.forEach(function (config) {
   if (names.length && names.indexOf(config.name) < 0) {
     return
   }
-  fs.rmSync(config.testDir, { recursive: true, force: true })
-  fs.mkdirSync(config.testDir, { recursive: true })
   config.build(config)
 })
