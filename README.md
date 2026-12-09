@@ -37,6 +37,8 @@ Runs the WebGL conformance suite within the given environment.  `environment` is
 * `createContext(width,height,opts)` a function which creates a WebGL context from the given parameters
 * `filter(caseName)` an optional filter which returns `true` if the case `caseName` should be run
 
+A canvas's 2D context, in both suites, is drawn by [`@napi-rs/canvas`](https://www.npmjs.com/package/@napi-rs/canvas) with Skia, so the tests that upload textures from 2D canvases and `ImageData` check what a browser would draw. Images and video aren't decoded.
+
 # WebGL 2
 
 `require('@stackgl/gl-conformance/webgl2')` has the WebGL 2.0 conformance tests, from Khronos's tree in `sdk/tests` at version 2.0.1: `conformance/`, `conformance/more/`, and `conformance2/`, without `deqp/` for now. As in Khronos's harness, every page gets `webglVersion=2`, so the shared `conformance/` tests run their WebGL 2 checks too.
