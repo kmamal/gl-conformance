@@ -66,7 +66,7 @@ The tests also need the WebGL classes as globals, such as `WebGL2RenderingContex
 
 The result has `name`, `path`, `status`, `finished`, `timedOut`, `passed`, `failed`, `skipped`, `failures` (the failed checks' messages), `errors` (`{ message, stack }` for each error the page didn't catch, and for each script it loads that's missing from the tree), and `duration` in milliseconds. `status` is `'threw'` when the page had an error it didn't catch, even if it finished, and otherwise `'timeout'` when it didn't finish, `'fail'` when a check failed, and `'pass'` when none did.
 
-The page's globals, timers, and contexts stay after the case ends, so exit the process then.
+The page's globals, timers, and contexts stay after the case ends, so exit the process then. `runCase`'s listeners for uncaught errors and unhandled rejections stay too, so an error the page has after the case ends goes to its console and leaves the result as it was, instead of crashing the process.
 
 ### `webgl2-cli.js`
 Runs one case in its process and prints its results as TAP:

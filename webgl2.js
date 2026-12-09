@@ -23,6 +23,7 @@ var started = false
 // options.console is the page's console, by default one that writes to stderr.
 // The result has name, path, status ('pass', 'fail', 'threw', or 'timeout'), finished, timedOut, passed, failed, skipped, failures (their messages), errors ({ message, stack }), and duration in milliseconds.
 // The status is 'threw' when the page had an error it didn't catch, even if it finished; otherwise 'timeout' when it didn't finish, 'fail' when a check failed, and 'pass' when none did.
+// The process should exit once the case ends. Until then, an error the page has goes to options.console and leaves the result as it was.
 function runCase (name, environment, options) {
   var test = cases.find(function (entry) {
     return entry.name === name
