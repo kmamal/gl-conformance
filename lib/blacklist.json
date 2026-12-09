@@ -10,7 +10,6 @@
   "extensions/oes-texture-float-with-video.html",
   "rendering/multisample-corruption.html",
   "textures/texture-npot-video.html",
-  "textures/gl-pixelstorei.html",
   "textures/gl-teximage.html",
   "textures/origin-clean-conformance.html",
   "textures/texture-transparent-pixels-initialized.html",
