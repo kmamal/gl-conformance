@@ -46,6 +46,8 @@ A case runs its test page as a browser would, with the process's global object a
 ### `cases`
 Each case has `name`, its path with `/` as `_` and without `.html` (such as `conformance2_attribs_gl-vertexattribipointer`), `path` in Khronos's tree, and `slow`, which is `true` for the tests Khronos's lists mark `--slow`.
 
+A case that tests a browser feature Node doesn't have also has `needsBrowser`, a short reason: `'image element'`, `'SVG image'`, `'video'`, `'ImageBitmap'`, `'ImageDecoder'`, `'OffscreenCanvas'`, `'worker'`, `'page reload'`, `'toDataURL'`, or `'compositing'`. Such a case still runs, but it skips itself, times out waiting for an image or a video to load, or checks what only a browser does, so its result says little about the context. `lib/webgl2/needs-browser.js` lists them.
+
 ### `runCase(name, environment[, options])`
 Runs the case called `name`, and resolves with its result. `environment` has:
 
@@ -70,7 +72,7 @@ Runs one case in its process and prints its results as TAP:
 node node_modules/@stackgl/gl-conformance/webgl2-cli.js --environment ./environment.js [--timeout 20000] [--failures-only] conformance2_attribs_gl-vertexattribipointer
 ```
 
-The environment module exports `createContext` and sets the globals. The exit code is 0 for `pass`, 1 for `fail`, 2 for `threw`, 3 for `timeout`, and 4 for a usage error; anything else, such as a signal, means the process crashed. The page's console writes to stderr.
+The environment module exports `createContext` and sets the globals. A case that needs a browser prints a `# needs a browser:` comment with the reason. The exit code is 0 for `pass`, 1 for `fail`, 2 for `threw`, 3 for `timeout`, and 4 for a usage error; anything else, such as a signal, means the process crashed. The page's console writes to stderr.
 
 # Building the test suite
 

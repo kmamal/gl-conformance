@@ -9,6 +9,7 @@ var runCaseIn = require('./lib/webgl2/run-case')
 var ROOT = path.join(__dirname, 'node-test2', 'tests')
 
 // Each case has name (its path with / as _ and without .html, such as conformance2_attribs_gl-vertexattribipointer), path (in the tree), and slow (marked --slow in the tree's lists).
+// A case that tests a browser feature Node doesn't have also has needsBrowser, a short reason such as 'image element' or 'video', from lib/webgl2/needs-browser.js.
 var cases = require('./node-test2/index.json')
 
 var started = false

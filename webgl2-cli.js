@@ -44,7 +44,8 @@ if (!environmentPath || !name) {
 }
 
 var webgl2 = require('./webgl2')
-if (!webgl2.cases.some(function (entry) { return entry.name === name })) {
+var test = webgl2.cases.find(function (entry) { return entry.name === name })
+if (!test) {
   usage('No WebGL 2 conformance case is called ' + name + '.')
 }
 
@@ -78,6 +79,10 @@ function yamlBlock (fields) {
 
 write('TAP version 13')
 write('# ' + name)
+// A case that needs a browser still runs, but its results don't say much about the context.
+if (test.needsBrowser) {
+  write('# needs a browser: ' + test.needsBrowser)
+}
 
 webgl2.runCase(name, environment, {
   timeout: timeout,
