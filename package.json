@@ -3,6 +3,9 @@
   "version": "2.3.2",
   "description": "Khronos WebGL conformance test suite",
   "main": "run-test.js",
+  "browser": {
+    "@napi-rs/canvas": "./lib/browser-canvas.js"
+  },
   "directories": {
     "doc": "doc"
   },

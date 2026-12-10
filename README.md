@@ -39,6 +39,8 @@ Runs the WebGL conformance suite within the given environment.  `environment` is
 
 A canvas's 2D context, in both suites, is drawn by [`@napi-rs/canvas`](https://www.npmjs.com/package/@napi-rs/canvas) with Skia, so the tests that upload textures from 2D canvases and `ImageData` check what a browser would draw. A canvas's `toDataURL` encodes its 2D pixels or its WebGL drawing buffer, as a browser does. Images and video aren't decoded.
 
+In a browser bundle of the WebGL 1 suite, such as `npm test` makes, the browser draws the 2D contexts instead: `package.json`'s `browser` field swaps `@napi-rs/canvas` for `lib/browser-canvas.js`, which also lets the browser's `texImage2D` and `texSubImage2D` upload the suite's canvas elements.
+
 # WebGL 2
 
 `require('@stackgl/gl-conformance/webgl2')` has the WebGL 2.0 conformance tests, from Khronos's tree in `sdk/tests` at version 2.0.1: `conformance/`, `conformance/more/`, and `conformance2/`, without `deqp/` for now. As in Khronos's harness, every page gets `webglVersion=2`, so the shared `conformance/` tests run their WebGL 2 checks too.
